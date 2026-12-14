@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
@@ -33,7 +34,7 @@ public class AvaliacaoMissaoServiceTest {
 
     @Test
     @DisplayName("Deve aprovar missão que possui status planejada, pelo menos um tripulante e ano igual ou posterior ao atual")
-    void deveAprovarMissaoComStatusPlanejada() {
+    void deveAprovarMissaoValida() {
         when(missaoService.buscarPeloId(1L)).
                 thenReturn(criarMissao(anoAtual, StatusMissao.PLANEJADA, new ArrayList<>(List.of("Samuel"))));
 
@@ -58,11 +59,12 @@ public class AvaliacaoMissaoServiceTest {
         verify(missaoService, times(1)).buscarPeloId(1L);
     }
 
-    @Test
+    @ParameterizedTest
+    @NullAndEmptySource
     @DisplayName("Não deve autorizar missão sem pelo menos um tripulante")
-    void naoDeveAutorizarMissaoSemTripulante(){
+    void naoDeveAutorizarMissaoSemTripulante(List<String> tripulantes){
         when(missaoService.buscarPeloId(1L)).
-                thenReturn(criarMissao(anoAtual, StatusMissao.PLANEJADA, new ArrayList<>(List.of())));
+                thenReturn(criarMissao(anoAtual, StatusMissao.PLANEJADA, tripulantes));
 
         AvaliacaoMissaoResponse resposta = service.avaliar(1L);
 
